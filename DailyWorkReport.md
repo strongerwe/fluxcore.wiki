@@ -1,36 +1,69 @@
 # 项目工作日报
 
-## 2026-12-18 · Day 1 工程初始化
+## 2026-12-18 · Day 1 工程初始化、双端认证与后台人员管理
 
-**今日结论**　FluxCore 已能从空 Maven 缓存构建，八个应用可独立启动。首个变更 `initialize-project` 已验收并归档。`0.0.1-SNAPSHOT` 的 8 个提交已快进合并至 `main` 并推送到 GitHub，最新提交为 [`b09e309`](https://github.com/strongerwe/fluxcore/commit/b09e309bfe7cb7ffb79d9846569c84e9cc79382c)。本次验证覆盖工程骨架和公共契约，真实认证、路由和交易流程仍待开发。
+[个人技术学习笔记与 10 道模拟面试题](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/study/2026-12-18.md)
 
-### 交付与验收
+**今日结论**　FluxCore 已能从空 Maven 缓存构建，八个应用可独立启动。首个变更 `initialize-project` 已验收、归档并推送至 `0.0.1-SNAPSHOT`，该阶段工程提交截至 `37f6880`。工程初始化阶段的 8 个提交随后快进合并至 `main`，当时的节点为 [`b09e309`](https://github.com/strongerwe/fluxcore/commit/b09e309bfe7cb7ffb79d9846569c84e9cc79382c)。随后完成双前端初始化、后台人员权限管理和商城消费者注册。Admin 与 Mall 已分别跑通 OAuth 2.0 授权码登录、OIDC 身份校验和独立退出。交易流程尚未实施。
+
+**最新验收**　开发分支 [`0.0.1-SNAPSHOT`](https://github.com/strongerwe/fluxcore/tree/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9) 已通过 123 项测试，其中后端 55 项、Admin 38 项、Mall 30 项。下文各阶段的测试数按当时的验收范围记录。
+
+### 工程初始化交付与验收
 
 | 工作项 | 实际结果 | 证据 |
 | --- | --- | --- |
-| 工程结构 | 根工程聚合 11 个子模块，包括独立 BOM、两个普通库和八个应用。JDK 25.0.2、Maven 3.9.9 | [工程骨架验证](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/openspec/changes/archive/2026-12-18-initialize-project/scaffold-verification.md) |
-| 本地环境 | 六个容器承载五类中间件。MySQL 查询、Redis 认证、RocketMQ 注册与 ACL、Nacos 登录与外部库、ES 集群健康均通过 | [环境管理手册](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/doc/local-infrastructure.md) |
-| 公共组件 | 统一响应与错误码、TraceId、异常脱敏和八字段消息信封。公共库无外部运行时依赖 | [公共组件验证](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/openspec/changes/archive/2026-12-18-initialize-project/foundation-verification.md) |
-| 最终构建 | 空缓存执行 `mvn clean verify` 用时 45.716 秒。16 项测试全部通过，失败、错误、跳过均为 0。八个 JAR 的健康检查另行通过 | [验收报告](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/openspec/changes/archive/2026-12-18-initialize-project/review.md) |
-| 规范与协作 | 完成 19 项实施任务、14 个验收场景，归档为 5 份主规格，严格校验全部通过 | [主规格](https://github.com/strongerwe/fluxcore/tree/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/openspec/specs/) · [工作流](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/doc/FluxCore-OpenSpec%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%AF%B4%E6%98%8E.md) · [快捷指令](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/doc/Fluxcore-Agent%E6%93%8D%E4%BD%9C%E5%BF%AB%E6%8D%B7%E6%8C%87%E4%BB%A4.md) |
+| 工程结构 | 根工程聚合 11 个子模块，包括独立 BOM、两个普通库和八个应用。JDK 25.0.2、Maven 3.9.9 | [工程骨架验证](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-initialize-project/scaffold-verification.md) |
+| 本地环境 | 六个容器承载五类中间件。MySQL 查询、Redis 认证、RocketMQ 注册与 ACL、Nacos 登录与外部库、ES 集群健康均通过 | [环境管理手册](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/local-infrastructure.md) |
+| 公共组件 | 统一响应与错误码、TraceId、异常脱敏和八字段消息信封。公共库无外部运行时依赖 | [公共组件验证](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-initialize-project/foundation-verification.md) |
+| 骨架构建 | 空缓存执行 `mvn clean verify` 用时 45.716 秒。16 项测试全部通过，失败、错误、跳过均为 0。八个 JAR 的健康检查另行通过 | [验收报告](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-initialize-project/review.md) |
+| 规范与协作 | 完成 19 项实施任务、14 个验收场景，归档为 5 份主规格，严格校验全部通过 | [主规格](https://github.com/strongerwe/fluxcore/tree/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/specs) · [工作流](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/FluxCore-OpenSpec%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%AF%B4%E6%98%8E.md) · [快捷指令](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/Fluxcore-Agent%E6%93%8D%E4%BD%9C%E5%BF%AB%E6%8D%B7%E6%8C%87%E4%BB%A4.md) |
 
 ### 技术复盘
 
 **1. 检查 Maven 实际使用的 JDK。** 终端 `java -version` 显示 25，但 Homebrew Maven 在未设置 `JAVA_HOME` 时使用 23。交互终端配置生效后，自动化命令仍需显式指定 JDK。根 POM 增加 Enforcer 后，JDK 23 在 validate 阶段退出 1，JDK 25 通过。以后先看 `mvn -v`，再排查编译器或依赖。
 
-**2. 用最终解析结果评审版本。** Boot 3.5.11 默认管理 Connector/J 9.6.0，项目 BOM 显式保留 8.0.33，并已连通 MySQL 8.4.13。Alibaba BOM 将 RocketMQ 客户端和 ACL 解析为 5.3.1，Broker 为 5.3.2。授权状态查询已通过，消息收发、重试和重复消费仍需专项实验。版本调整前对照 `help:effective-pom`、`dependency:tree` 和[版本验证记录](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/openspec/changes/archive/2026-12-18-initialize-project/version-matrix.md)。
+**2. 用最终解析结果评审版本。** Boot 3.5.11 默认管理 Connector/J 9.6.0，项目 BOM 显式保留 8.0.33，并已连通 MySQL 8.4.13。Alibaba BOM 将 RocketMQ 客户端和 ACL 解析为 5.3.1，Broker 为 5.3.2。授权状态查询已通过，消息收发、重试和重复消费仍需专项实验。版本调整前对照 `help:effective-pom`、`dependency:tree` 和[版本验证记录](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-initialize-project/version-matrix.md)。
 
 **3. 先排查容器进程权限，再考虑重建。** Redis 首次启动无法读取配置文件，修正配置文件属主后恢复。RocketMQ Broker 无法写入新卷，按容器运行用户设置卷目录属主后成功注册。两次修复均保留数据卷。今后先查日志、运行用户和挂载路径，避免误删已有数据。
 
 **4. 分别验证线程上下文和响应式上下文。** 在接入过滤器前，MVC 和网关的测试都暴露了追踪头缺失。MVC 在 finally 中恢复 MDC，网关用 Reactor Context 传递标识。两套运行栈各发起 12 个并发请求，响应头、响应体与日志标识一致。后续接入真实路由时仍要核对下游收到的标识。
 
-**5. 区分服务就绪与外部依赖可用。** [启动检查脚本](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/scripts/check-services.py)验证应用可独立启动，并模拟端口冲突。第二个实例退出后，原网关仍返回 UP。另行检查 ES 时匿名请求返回 401，认证请求返回 200 且集群为 green。后续故障排查应分别记录应用状态、认证结果和业务请求结果。
+**5. 区分服务就绪与外部依赖可用。** [启动检查脚本](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/scripts/check-services.py)验证应用可独立启动，并模拟端口冲突。第二个实例退出后，原网关仍返回 UP。另行检查 ES 时匿名请求返回 401，认证请求返回 200 且集群为 green。后续故障排查应分别记录应用状态、认证结果和业务请求结果。
+
+### IDEA 后端调试验证
+
+2026-12-18 提前完成 Day 2 的开发环境验证。在 IDEA 中以 Debug 模式分别启动两个 Spring Boot 配置，启动日志均显示 Java 25.0.2。向各自的 `/actuator/health` 发送带 `X-Trace-Id` 的 GET 请求，在过滤器日志行设置仅暂停当前线程的一次性断点。
+
+| IDEA 配置 | 端口 | 断点与栈顶方法 | 局部变量 id |
+| --- | ---: | --- | --- |
+| GatewayApplication | 18080 | [GatewayTraceFilter.filter](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/fluxcore-gateway/src/main/java/io/fluxcore/gateway/GatewayTraceFilter.java#L40) | `idea-day1-gateway` |
+| AuthApplication | 18081 | [MvcTraceFilter.doFilterInternal](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/adapters/mvc/src/main/java/io/fluxcore/mvc/MvcTraceFilter.java#L47) | `idea-day1-auth` |
+
+两次均观察到目标线程暂停，另一个服务保持运行。恢复后原请求完成，后续请求使用新的标识。两个服务各验证断点前、断点命中并恢复、恢复后三次请求，合计 6 次均返回 HTTP 200 和 `{"status":"UP"}`，响应头仅有一个追踪标识，与请求及日志一致。共享 MVC 源码断点生效，临时断点已清除。本次为分别直连两个服务，未验证网关转发或真实认证。
+
+### 后台人员管理与最终回归
+
+- Auth 负责登录、发令牌和撤销会话，User 持有员工账号、角色、会话版本与审计。Gateway 限定后台路由。Admin 已接入员工查询、创建、编辑、授权、撤权和启停。见[后台主规格](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/specs/admin-access/spec.md)。
+- 两个独立浏览器会话验证了撤权后写入 403、停用后旧令牌 401、编辑冲突 409。IDEA 暂停 Auth 内省线程后人员写入 503，恢复后查询确认无新增记录。默认模式八个服务健康检查通过。
+- 后端 45 项、Admin 38 项、Mall 16 项，共 99 项测试通过。两个前端均可独立构建与预览。已完成[逐项评审](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-secure-web-access/review.md)和[复审](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-secure-web-access/review-v2.md)，归档 secure-web-access。测试员工保留停用状态及审计。
+
+### 2026-12-18 · 追加验证
+
+- [内省性能对照](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-optimize-introspection-client/review.md)中，固定路由 32 并发热查询中位数从 1050 ms 降到 55.5 ms，复测 37 ms。两轮优化后均无失败，历史单次 503 仍无直接证据。
+- [本机服务发现](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-discover-admin-services/review.md)已完成。该阶段后端 50 项测试通过。停止 User 时网关返回 503，IDEA 恢复后原令牌读取成功。
+- [商城身份联调](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-add-mall-identity/review.md)完成。MySQL 新增消费者目录，Auth 独立 /mall 上下文，Gateway 与 User 各自校验[本人接口](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/api/mall.md)。中文注册、重名冲突、跨端拒绝、跨标签退出和后台保留会话已验证。
+- 最新后端 55 项、Mall 30 项、Admin 38 项测试通过，合计 123 项。
+
+### OAuth 登录与 JWT 签名验收
+
+- **登录与签发**　两端使用独立客户端、回调和发行方。Auth 校验 PKCE S256，按身份域使用独立 RSA 密钥签发令牌。前端校验回调 state、ID Token 签名与 nonce。错误回调被拒，同一授权码只能成功兑换一次。见[协议验证](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-secure-web-access/m3-verification.md)。
+- **业务访问**　Gateway 和 User 各自验证访问令牌，User 逐次内省并核对主库。真实双端令牌互换在两条路径均返回 401。另用临时密钥复测正确签名但声明错误返回 401、身份有效但缺少范围返回 403。两项验签单测均通过，已包含在当日测试总数中。
+- **退出与边界**　同一浏览器退出商城后，两个商城标签页同步退出，后台仍可进入人员管理。已撤销的令牌重放返回 401。当前密钥与授权记录只保存在本机 Auth 进程内，重启需重新登录。生产持久化和密钥轮换尚未验证。
+
+[学习专题与复现实验](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/study/2026-12-18.md#10-%E4%BB%8E%E7%82%B9%E5%87%BB%E7%99%BB%E5%BD%95%E5%88%B0-jwt-%E9%AA%8C%E7%AD%BE) · [双端浏览器验收](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-add-mall-identity/review.md)
 
 ### 2026-12-19 · Day 2 建议待办
 
-Day 1 验收范围内无未完成项。以下顺序依据[第一周路线图](https://github.com/strongerwe/fluxcore/blob/b09e309bfe7cb7ffb79d9846569c84e9cc79382c/ROADMAP.md)拟定，待评审后实施。
-
-- [ ] **优先验证 IDEA 开发环境。** 用 JDK 25 导入 Maven 工程，检查共享适配源码是否被正确识别。分别启动 Gateway 和一个 MVC 应用，验证健康端点及断点调试。
-- [ ] **准备认证授权变更提案。** 明确认证中心、网关、资源服务的职责，设计授权码 + PKCE 流程。验收场景至少覆盖合法访问、无令牌返回 401、权限不足返回 403。
-- [ ] **规划真实调用链验证。** 选定一个受保护的测试资源，明确网关路由、下游 TraceId 透传及 Nacos 注册发现的验证方式，保留现有独立启动能力。
-- [ ] **梳理基础交易模型。** 列出订单、库存、支付各自拥有的数据、状态与事件边界。把 RocketMQ 版本对比和消费幂等实验纳入后续消息变更，不与认证实现混在同一提案中。
+- [ ] 设计商品中心 SPU、SKU、类目与前后台接口边界。
+- [ ] 对比固定路由与服务发现的持续负载，覆盖指纹到期窗口。
+- [ ] 梳理订单、库存、支付各自的数据、状态和事件。消息版本对比与幂等实验单独规划。
