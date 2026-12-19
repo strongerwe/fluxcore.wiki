@@ -1,12 +1,12 @@
 # 项目工作日报
 
-## 2026-12-18 · Day 1 工程初始化、双端认证与后台人员管理
+## 2026-12-18 · Day 1 工程初始化、双端认证、后台人员管理与商品中心
 
-[个人技术学习笔记与 10 道模拟面试题](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/study/2026-12-18.md)
+[个人技术学习笔记与 10 道模拟面试题](https://github.com/strongerwe/fluxcore/blob/a33bde22b09ed20846ef91878e8d4f926e39589e/doc/study/2026-12-18.md)
 
-**今日结论**　FluxCore 已能从空 Maven 缓存构建，八个应用可独立启动。首个变更 `initialize-project` 已验收、归档并推送至 `0.0.1-SNAPSHOT`，该阶段工程提交截至 `37f6880`。工程初始化阶段的 8 个提交随后快进合并至 `main`，当时的节点为 [`b09e309`](https://github.com/strongerwe/fluxcore/commit/b09e309bfe7cb7ffb79d9846569c84e9cc79382c)。随后完成双前端初始化、后台人员权限管理和商城消费者注册。Admin 与 Mall 已分别跑通 OAuth 2.0 授权码登录、OIDC 身份校验和独立退出。交易流程尚未实施。
+**今日结论**　FluxCore 已能从空 Maven 缓存构建，八个应用可独立启动。首个变更 `initialize-project` 已验收、归档并推送至 `0.0.1-SNAPSHOT`，该阶段工程提交截至 `37f6880`。工程初始化阶段的 8 个提交随后快进合并至 `main`，当时的节点为 [`b09e309`](https://github.com/strongerwe/fluxcore/commit/b09e309bfe7cb7ffb79d9846569c84e9cc79382c)。随后完成双前端初始化、后台人员权限管理和商城消费者注册。Admin 与 Mall 已分别跑通 OAuth 2.0 授权码登录、OIDC 身份校验和独立退出。商品维护和商城浏览已联调，三项体验问题经用户验收关闭。交易流程尚未实施。
 
-**最新验收**　开发分支 [`0.0.1-SNAPSHOT`](https://github.com/strongerwe/fluxcore/tree/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9) 已通过 123 项测试，其中后端 55 项、Admin 38 项、Mall 30 项。下文各阶段的测试数按当时的验收范围记录。
+**晚间验收**　后端 70 项中通过 69 项，另 1 项未运行。Admin 48 项、Mall 33 项通过。各阶段数据按当时范围记录，不重复累加。
 
 ### 工程初始化交付与验收
 
@@ -52,7 +52,7 @@
 - [内省性能对照](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-optimize-introspection-client/review.md)中，固定路由 32 并发热查询中位数从 1050 ms 降到 55.5 ms，复测 37 ms。两轮优化后均无失败，历史单次 503 仍无直接证据。
 - [本机服务发现](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-discover-admin-services/review.md)已完成。该阶段后端 50 项测试通过。停止 User 时网关返回 503，IDEA 恢复后原令牌读取成功。
 - [商城身份联调](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-add-mall-identity/review.md)完成。MySQL 新增消费者目录，Auth 独立 /mall 上下文，Gateway 与 User 各自校验[本人接口](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/api/mall.md)。中文注册、重名冲突、跨端拒绝、跨标签退出和后台保留会话已验证。
-- 最新后端 55 项、Mall 30 项、Admin 38 项测试通过，合计 123 项。
+- 该阶段后端 55 项、Mall 30 项、Admin 38 项测试通过，合计 123 项。
 
 ### OAuth 登录与 JWT 签名验收
 
@@ -60,10 +60,18 @@
 - **业务访问**　Gateway 和 User 各自验证访问令牌，User 逐次内省并核对主库。真实双端令牌互换在两条路径均返回 401。另用临时密钥复测正确签名但声明错误返回 401、身份有效但缺少范围返回 403。两项验签单测均通过，已包含在当日测试总数中。
 - **退出与边界**　同一浏览器退出商城后，两个商城标签页同步退出，后台仍可进入人员管理。已撤销的令牌重放返回 401。当前密钥与授权记录只保存在本机 Auth 进程内，重启需重新登录。生产持久化和密钥轮换尚未验证。
 
-[学习专题与复现实验](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/doc/study/2026-12-18.md#10-%E4%BB%8E%E7%82%B9%E5%87%BB%E7%99%BB%E5%BD%95%E5%88%B0-jwt-%E9%AA%8C%E7%AD%BE) · [双端浏览器验收](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-add-mall-identity/review.md)
+[学习专题与复现实验](https://github.com/strongerwe/fluxcore/blob/a33bde22b09ed20846ef91878e8d4f926e39589e/doc/study/2026-12-18.md#10-%E4%BB%8E%E7%82%B9%E5%87%BB%E7%99%BB%E5%BD%95%E5%88%B0-jwt-%E9%AA%8C%E7%AD%BE) · [双端浏览器验收](https://github.com/strongerwe/fluxcore/blob/fbcbc148b01bb70a57692d1f09facfd7e55f0ee9/openspec/changes/archive/2026-12-18-add-mall-identity/review.md)
+
+### 商品中心与晚间验收
+
+- Admin 已支持类目、品牌、SPU、SKU、分价和发布，Mall 支持匿名搜索、详情和规格切换。停用低价款后起价从 199 元变为 229 元，下架后详情返回 404。库存和成交价快照留给后续服务。
+- [实施与验证](https://github.com/strongerwe/fluxcore/blob/a33bde22b09ed20846ef91878e8d4f926e39589e/openspec/changes/archive/2026-12-19-add-product-catalog/verification.md)覆盖真实 MySQL 并发、审计回滚、锁后撤权和万款查询。后端 70 项中累计通过 69 项，未运行会向日常人员库写入数据的 StaffTransactionTest。前端最近回归 Admin 48 项、Mall 33 项通过。
+- [BUG-001 至 BUG-003](https://github.com/strongerwe/fluxcore/blob/a33bde22b09ed20846ef91878e8d4f926e39589e/doc/FluxCore-Bug%E9%98%B2%E5%A4%8D%E5%8F%91%E6%B8%85%E5%8D%95.md)均已验收关闭，涵盖编码输入、放弃修改弹窗和商城搜索框。增加双端原生弹窗静态检查和商城 24 个布局场景的浏览器回归。
+- 截至 12 月 18 日收尾，商品中心任务 23/23，整体归档仍待确认。开发分支已推送至 `358294d6`，晚间四笔提交尚未合入 main。详见[商品并发与查询复盘](https://github.com/strongerwe/fluxcore/blob/a33bde22b09ed20846ef91878e8d4f926e39589e/doc/study/2026-12-18.md#11-%E5%95%86%E5%93%81%E5%B9%B6%E5%8F%91%E4%B8%8E%E6%9F%A5%E8%AF%A2)。
 
 ### 2026-12-19 · Day 2 建议待办
 
-- [ ] 设计商品中心 SPU、SKU、类目与前后台接口边界。
+- [x] 12 月 19 日完成商品中心整体验收、规格同步与[归档](https://github.com/strongerwe/fluxcore/blob/a33bde22b09ed20846ef91878e8d4f926e39589e/openspec/changes/archive/2026-12-19-add-product-catalog/archive-summary.md)。
+- [ ] 联合设计库存中心，明确 SKU 初始库存、预占、释放、扣减和幂等边界，整理双端页面与接口。
 - [ ] 对比固定路由与服务发现的持续负载，覆盖指纹到期窗口。
 - [ ] 梳理订单、库存、支付各自的数据、状态和事件。消息版本对比与幂等实验单独规划。
