@@ -1,5 +1,28 @@
 # 项目工作日报
 
+## 2026-12-22 · Day 5 订单预览超时与九个服务的打包隔离
+
+**今日结论**　BUG-007 已验收关闭。运行中重新打包曾改写旧进程打开的 JAR，导致订单预览超时。隔离普通包与可执行包后，九个服务的旧文件内容保持完整，直购和购物车预览均通过。
+
+[技术学习笔记与 8 道面试题](https://github.com/strongerwe/fluxcore/blob/30f036a29a07defca8284f8682210b4a541c0b56/doc/study/2026-12-22.md) · [复现实验](https://github.com/strongerwe/fluxcore/blob/30f036a29a07defca8284f8682210b4a541c0b56/openspec/changes/archive/2026-12-22-fix-order-preview-timeout/design.md) · [验收记录](https://github.com/strongerwe/fluxcore/blob/30f036a29a07defca8284f8682210b4a541c0b56/openspec/changes/archive/2026-12-22-fix-order-preview-timeout/review.md)
+
+### 交付与验收
+
+- [x] P0 关闭 BUG-007。应用普通包写入 `target/plain/`，九个可执行包及两个共享库保留原路径。Order 增加鉴权、请求体、地址及商品或购物车分段计时，网关超时不变。
+- [x] 修复 [c52caa10](https://github.com/strongerwe/fluxcore/commit/c52caa10e1e562024611a8efa04a676d87d33a74) 和验收归档 [0991272e](https://github.com/strongerwe/fluxcore/commit/0991272e62642f672480d4a8805467f86b6a7f8e) 已推送到 `0.0.1-SNAPSHOT`。AC-701 至 AC-703 已同步至 [service-bootstrap](https://github.com/strongerwe/fluxcore/blob/30f036a29a07defca8284f8682210b4a541c0b56/openspec/specs/service-bootstrap/spec.md)，归档后 16 份规格严格校验通过。
+- [x] Maven verify 成功，57 项通过、40 项跳过。148 个 Java 文件的大括号和重写注解检查均无遗漏。
+
+### 技术复盘
+
+冷启动和仅重启下游均未复现。旧配置下运行中强制打包后，Order 的旧文件句柄只剩 96,435 字节，JVM 报类加载失败，直购和购物车预览均约 5 秒后返回 503。隔离实验确认九个应用的旧句柄均被改写。
+
+修复后，九个旧句柄的内容摘要保持不变，九个新包均可启动。Order 进程号保持不变，直购耗时 262、48 ms，购物车耗时 70、57 ms，均返回 200，匿名请求返回 401。直购取消释放预留，购物车模拟支付扣减一件，测试 SKU 2 现货从 10 变为 9，预留归零。以上为本机接口回归，样本不足以估算尾延迟。
+
+### 遗留问题及次日待办
+
+- [ ] P1 先联合设计 Elasticsearch 搜索。Mall 覆盖商品和本人订单，Admin 覆盖订单检索与索引进度。一起评审页面、接口、归属过滤、乱序保护、重建切换和降级，确认后再实施。
+- [ ] P2 补长时间运行下的订单预览观察，继续营销待确认比例、死信恢复和四域对账实验。保留真机键盘、跨账号迟到响应及弃用 API 清理项。
+
 ## 2026-12-21 · Day 4 从下单到支付、释放与营销核销
 
 **今日结论**　主动取消、模拟支付、营销中心、单件秒杀及满减券已验收。今天归档 8 项变更，含晚间文档收尾共推送 9 笔提交。晚间本地直购、预占、取消和库存释放已跑通。订单预览曾连续 3 次返回 503，重启 Order 后恢复，根因仍待定位。
