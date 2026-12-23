@@ -1,5 +1,29 @@
 # 项目工作日报
 
+## 2026-12-23 · Day 6 搜索投影与秒杀高并发优化
+
+**今日结论**　商品与订单搜索、秒杀领取优化均已验收归档。搜索维护后恢复原权限、读别名和服务。秒杀在本机 1,000 并发对照中，开启合并复核后三轮均无待确认，未发现超发或重复发放。
+
+[技术学习笔记与 10 道面试题](https://github.com/strongerwe/fluxcore/blob/8adb2aedfb33f4334794e48b24fd72bbcb3bae58/doc/study/2026-12-23.md) · [搜索维护记录](https://github.com/strongerwe/fluxcore/blob/8adb2aedfb33f4334794e48b24fd72bbcb3bae58/openspec/changes/archive/2026-12-23-add-search-projections/review-v4.md) · [秒杀验证报告](https://github.com/strongerwe/fluxcore/blob/8adb2aedfb33f4334794e48b24fd72bbcb3bae58/openspec/changes/archive/2026-12-23-optimize-flash-claim-feedback/review.md) · [逐轮数据](https://github.com/strongerwe/fluxcore/blob/8adb2aedfb33f4334794e48b24fd72bbcb3bae58/openspec/changes/archive/2026-12-23-optimize-flash-claim-feedback/benchmark.csv)
+
+### 交付与验收
+
+- [x] 商城支持按品牌和类目名称筛选商品、搜索本人订单。管理后台支持订单检索和索引进度查询。BUG-008、009、010 均已关闭。搜索归档提交 [96e3dd48](https://github.com/strongerwe/fluxcore/commit/96e3dd4811694fbca0f6c8b3e8814dd0d1a10fd3)。
+- [x] 秒杀按活动和准入代次合并查询，逐人核对记录。商城区分已抢完、未查到记录、已受理和已发放，断连只重查结果。完成本机切版、开关启用及活动验收。实现 [a18e6f43](https://github.com/strongerwe/fluxcore/commit/a18e6f43b2d772d38c42cbc18fc8b9f45258953f)，归档 [efac6e37](https://github.com/strongerwe/fluxcore/commit/efac6e378c9df3c29701c2cf4d85d69885c959ba)。
+- [x] 秒杀相关后端 27 项测试通过，无跳过。商城分别在营销入口开启和关闭时跑通同一组 47 项测试。两项变更归档后，OpenSpec 17 份主规格严格校验通过，在途变更为零。
+
+### 技术复盘
+
+**搜索**　复用同一员工令牌，撤权前、撤权后、恢复时，网关和直连的订单检索与索引进度均依次返回 200、403、200。停用 ES 后四个搜索相关接口返回 503，基础列表和详情仍可用。首次索引计数追平时消费组仍积压 7 和 2 条，暂缓切换。待积压清零、内容及版本校验通过后切至 v2 并回切 v1。恢复后核对 3 条商品和 7 条订单，无缺失、多余或差异。
+
+**秒杀**　Redis 预扣完成时，MySQL 受理事务可能尚未提交。落选请求反复查库又与获准者竞争连接。合并复核后，同机每组 3,000 次首次请求中，待确认从 2,487 次降至 0，落选后 SQL 从 5,400 次降至 22 次，P95 三轮中位数从 358.7 ms 降至 296.8 ms。50 和 200 并发下 P95 略升。上述数据只覆盖服务层。另以浏览器验证丢包与 429 后只提交一次，短暂停用 Broker 期间两实例查到同一领取记录，恢复后成功发放。
+
+### 遗留问题及次日待办
+
+- [ ] P1 演练营销重试耗尽和死信恢复，核对恢复后的权益唯一性。
+- [ ] P1 核对订单、库存、支付、营销四域在取消、超时和支付成功后的最终状态。
+- [ ] P2 补充经网关与认证的持续压力测试，记录连接等待、慢 SQL、结果查询量和订单预览长时表现。真实切号与提交瞬间进程退出的组合故障仍待验证。
+
 ## 2026-12-22 · Day 5 订单预览超时与九个服务的打包隔离
 
 **今日结论**　BUG-007 已验收关闭。运行中重新打包曾改写旧进程打开的 JAR，导致订单预览超时。隔离普通包与可执行包后，九个服务的旧文件内容保持完整，直购和购物车预览均通过。
